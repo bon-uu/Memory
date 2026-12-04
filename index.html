@@ -443,19 +443,11 @@ form input[type=email]:focus{box-shadow:0 0 0 2px var(--lime)}
   const layout = () => {
     const H = stage.clientHeight;
     const u = innerWidth <= 760 ? H / 680 : stage.closest('section').offsetWidth / 1440;
-    const Smax = Math.min(gs.max * u, H * 0.94);
-    const S = Math.min(gs.value * u, Smax);
-    const b = (H + Smax) / 2 - Smax * 0.25;  // baseline stays fixed near the bottom; the glyph grows upward
-    const top = b - S * 0.75;
+    const S = Math.min(gs.value * u, H * 0.94);
+    const top = (H - S) / 2;                 // centre the ascender→descender box
+    const b = top + S * 0.75;                // baseline
     big.style.fontSize = S + 'px'; big.style.top = top + 'px';
     mlines.forEach(l => l.style.top = (b - (+l.dataset.m) / 1000 * S) + 'px');
-    // hide a label (not its line) when its line is too close to the one above
-    let prev = -1e9;
-    mlines.forEach(l => {
-      const y = b - (+l.dataset.m) / 1000 * S, tight = y - prev < 18;
-      l.querySelectorAll('span').forEach(s => s.style.visibility = tight ? 'hidden' : '');
-      if (!tight) prev = y;
-    });
     gso.textContent = gs.value + ' px';
   };
   gs.addEventListener('input', layout); addEventListener('resize', layout);
